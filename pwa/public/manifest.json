@@ -1,0 +1,56 @@
+{
+  "name": "FIFA VIRTUAL PREDICTOR PRO",
+  "short_name": "FIFA Predictor",
+  "description": "Analyse statistique et prédictions de matchs FIFA virtuels basées sur des données réelles (1X2, Over/Under, score exact et mi-temps).",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#070B14",
+  "theme_color": "#070B14",
+  "lang": "fr",
+  "dir": "ltr",
+  "categories": ["sports", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Accueil & Prédictions",
+      "short_name": "Accueil",
+      "url": "/#home",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Matchs & Résultats",
+      "short_name": "Matchs",
+      "url": "/#matches",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Historique & Succès",
+      "short_name": "Succès",
+      "url": "/#history",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

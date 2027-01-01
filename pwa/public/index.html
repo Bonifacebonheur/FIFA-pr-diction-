@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FIFA VIRTUAL PREDICTOR PRO</title>
+  <meta name="description" content="Analyse statistique et prédictions de matchs FIFA virtuels basées sur des données réelles (1X2, Over/Under, score exact et mi-temps)." />
+
+  <!-- PWA & Theme -->
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#070B14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+
+  <!-- Safari iOS Compatibility -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FIFA Predictor" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Navigation Ordinateur -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">FV</div>
+        <div>
+          <h1>FIFA VIRTUAL</h1>
+          <span>PREDICTOR PRO</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Navigation principale">
+        <button class="nav-btn active" data-view="home">🏠 <span>Accueil</span></button>
+        <button class="nav-btn" data-view="matches">⚽ <span>Matchs &amp; Résultats</span></button>
+        <button class="nav-btn" data-view="teams">📊 <span>Analyse Équipes</span></button>
+        <button class="nav-btn" data-view="history">📈 <span>Historique &amp; Succès</span></button>
+        <button class="nav-btn" data-view="settings">🔑 <span>Configuration API</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="sidebarModePill" class="mode-pill live">MODE RÉEL</div>
+        <span class="muted">PWA installable • 100 % gratuit</span>
+      </div>
+    </aside>
+
+    <!-- Contenu principal -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand">
+          <div class="brand-mark">FV</div>
+          <div>
+            <strong style="font-size:0.95rem; display:block;">FIFA VIRTUAL</strong>
+            <span style="font-size:0.68rem; color:#34D399; font-weight:700; letter-spacing:1px;">PREDICTOR PRO</span>
+          </div>
+        </div>
+        <h2 id="pageTitle" class="desktop-title">Accueil — Matchs FIFA Virtuels</h2>
+        <button id="refreshBtn" class="icon-btn" aria-label="Actualiser les données" title="Actualiser">↻</button>
+      </header>
+
+      <!-- Bannière d'installation PWA (Android / iPhone Safari) -->
+      <div id="installBanner" class="install-banner hidden">
+        <div class="install-banner-text">
+          <strong id="installBannerTitle">Installer FIFA Predictor</strong>
+          <span id="installBannerDesc">Ajoutez l'application sur votre écran d'accueil pour un accès rapide et hors ligne.</span>
+        </div>
+        <div class="install-actions">
+          <button id="installActionBtn" class="btn btn-primary btn-sm hidden">Installer</button>
+          <button id="installDismissBtn" class="btn btn-secondary btn-sm">Fermer</button>
+        </div>
+      </div>
+
+      <!-- Bannière alerte -->
+      <div id="alertBox" class="alert hidden" role="status" aria-live="polite">
+        <span id="alertText"></span>
+        <button id="alertCloseBtn" class="alert-close" aria-label="Fermer l'alerte">✕</button>
+      </div>
+
+      <!-- VUE 1 : ACCUEIL -->
+      <section id="view-home" class="view active">
+        <div class="hero-banner">
+          <img src="/img/stadium-hero.jpg" alt="Stade FIFA virtuel" />
+          <div class="hero-overlay">
+            <div id="heroModePill" class="mode-pill live">MODE RÉEL • API</div>
+            <div>
+              <h3>Analyse Poisson Bi-Mi-Temps</h3>
+              <p id="heroSubtitle">0 match à venir • Réussite 1X2 : --</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Matchs à venir</span>
+            <strong id="kpiUpcoming" class="kpi-val cyan">0</strong>
+            <span class="kpi-sub">FIFA Virtuels</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Résultats en base</span>
+            <strong id="kpiFinished" class="kpi-val plain">0</strong>
+            <span class="kpi-sub">Historique réel</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Réussite 1X2</span>
+            <strong id="kpiAccuracy" class="kpi-val">--</strong>
+            <span id="kpiAccuracySub" class="kpi-sub">0 vérifiée</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Seuil min. requis</span>
+            <strong id="kpiMinMatches" class="kpi-val violet">5 m.</strong>
+            <span class="kpi-sub">Par équipe</span>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h3>Matchs FIFA Virtuels à venir</h3>
+          <span class="muted">Statistiques réelles uniquement</span>
+        </div>
+        <div id="homeUpcomingList" class="cards-grid"></div>
+      </section>
+
+      <!-- VUE 2 : MATCHS & RÉSULTATS -->
+      <section id="view-matches" class="view">
+        <div class="toolbar">
+          <input id="matchSearchInput" class="input" type="search" placeholder="Rechercher une équipe ou une ligue..." aria-label="Rechercher un match" />
+          <div class="tab-pills">
+            <button class="pill-btn active" data-matchtab="upcoming" id="tabUpcomingBtn">À venir (0)</button>
+            <button class="pill-btn" data-matchtab="finished" id="tabFinishedBtn">Résultats (0)</button>
+          </div>
+        </div>
+        <div id="matchesList" class="cards-grid"></div>
+      </section>
+
+      <!-- VUE 3 : ANALYSE ÉQUIPES -->
+      <section id="view-teams" class="view">
+        <div class="card" style="margin-bottom:12px;">
+          <div class="form-group">
+            <label for="teamASelect">Équipe 1 (principale)</label>
+            <select id="teamASelect" class="input"></select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="teamBSelect">Équipe 2 (comparaison optionnelle)</label>
+            <select id="teamBSelect" class="input"></select>
+          </div>
+        </div>
+        <div id="teamCardsContainer" class="cards-grid" style="margin-bottom:12px;"></div>
+        <div class="chart-card">
+          <h4>Comparatif buts par mi-temps (Marqués / Encaissés)</h4>
+          <canvas id="teamHalvesCanvas" class="chart-canvas" width="600" height="220"></canvas>
+        </div>
+      </section>
+
+      <!-- VUE 4 : HISTORIQUE & SUCCÈS -->
+      <section id="view-history" class="view">
+        <div class="section-header" style="margin-top:0;">
+          <div>
+            <h3>Tableau de bord réel</h3>
+            <span id="dashboardModeNote" class="muted">Statistiques vérifiées</span>
+          </div>
+          <button id="reconcileBtn" class="btn btn-secondary btn-sm">✓ Vérifier résultats</button>
+        </div>
+
+        <div id="dashboardKpis" class="kpi-grid"></div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h4>Taux de réussite réel par marché (%)</h4>
+            <canvas id="marketAccuracyCanvas" class="chart-canvas" width="600" height="220"></canvas>
+          </div>
+          <div class="chart-card">
+            <h4>Évolution de la réussite 1X2 (%)</h4>
+            <canvas id="timelineCanvas" class="chart-canvas" width="600" height="220"></canvas>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h3 id="historyCountTitle">Historique complet (0)</h3>
+        </div>
+        <div id="historyList" class="cards-grid"></div>
+      </section>
+
+      <!-- VUE 5 : CONFIGURATION API -->
+      <section id="view-settings" class="view">
+        <div class="card" style="margin-bottom:12px; border-color: rgba(245, 158, 11, 0.45);">
+          <div class="toggle-row">
+            <div>
+              <strong style="display:block; color:#FBBF24;">Mode Démonstration (Isolé)</strong>
+              <span class="muted">Séparé totalement de vos vraies statistiques API.</span>
+            </div>
+            <label class="switch">
+              <input id="demoToggle" type="checkbox" aria-label="Activer le mode démonstration" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <button id="resetDemoBtn" class="btn btn-secondary btn-full">🗑 Réinitialiser l'historique Démo</button>
+        </div>
+
+        <form id="configForm" class="card">
+          <h3 style="margin-bottom:6px;">Connexion API externe (via proxy serveur HTTPS)</h3>
+          <p class="muted" style="margin-bottom:14px;">
+            Sur Netlify ou Vercel, définissez la variable d'environnement serveur <code>API_KEY</code> (jamais dans le code public).
+            Vous pouvez aussi saisir une clé temporaire ci-dessous uniquement en mémoire de session.
+          </p>
+
+          <div class="form-group">
+            <label for="providerSelect">Fournisseur API</label>
+            <select id="providerSelect" class="input">
+              <option value="betsapi">BetsAPI (eSoccer / FIFA Virtual)</option>
+              <option value="apifootball">API-Football (API-Sports v3)</option>
+              <option value="custom">Fournisseur personnalisé (REST HTTPS)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="sessionKeyInput">Clé API temporaire (optionnelle, non stockée sur disque)</label>
+            <input id="sessionKeyInput" class="input" type="password" autocomplete="off" placeholder="Laissez vide si API_KEY est configurée côté serveur" />
+          </div>
+
+          <div id="optsBetsapi" class="provider-opts">
+            <div class="form-group">
+              <label for="betsapiLeagueInput">ID Ligue BetsAPI (optionnel)</label>
+              <input id="betsapiLeagueInput" class="input" type="text" placeholder="Vide = filtre auto Esoccer / FIFA" />
+            </div>
+          </div>
+
+          <div id="optsApifootball" class="provider-opts hidden">
+            <div class="form-group">
+              <label for="apiFootballLeagueInput">ID Ligue API-Football</label>
+              <input id="apiFootballLeagueInput" class="input" type="text" inputmode="numeric" placeholder="Ex: ID de ligue virtuelle" />
+            </div>
+            <div class="form-group">
+              <label for="apiFootballSeasonInput">Saison</label>
+              <input id="apiFootballSeasonInput" class="input" type="text" inputmode="numeric" value="2026" />
+            </div>
+          </div>
+
+          <div id="optsCustom" class="provider-opts hidden">
+            <div class="form-group">
+              <label for="customUpcomingInput">URL HTTPS matchs à venir</label>
+              <input id="customUpcomingInput" class="input" type="url" placeholder="https://api.exemple.com/upcoming" />
+            </div>
+            <div class="form-group">
+              <label for="customResultsInput">URL HTTPS résultats terminés</label>
+              <input id="customResultsInput" class="input" type="url" placeholder="https://api.exemple.com/results" />
+            </div>
+            <div class="form-group">
+              <label for="customHeaderInput">Header d'authentification</label>
+              <input id="customHeaderInput" class="input" type="text" value="x-api-key" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="minHistoryInput">Seuil minimal de matchs historiques par équipe (3 à 20)</label>
+            <input id="minHistoryInput" class="input" type="number" min="3" max="20" value="5" />
+          </div>
+
+          <div class="stack-sm">
+            <button type="submit" class="btn btn-primary btn-full">💾 Enregistrer la configuration</button>
+            <button type="button" id="testConnBtn" class="btn btn-secondary btn-full">🔌 Tester la connexion</button>
+            <button type="button" id="clearSessionKeyBtn" class="btn btn-danger btn-full">Effacer la clé en mémoire</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Navigation Mobile inférieure -->
+  <nav class="mobile-nav" aria-label="Navigation mobile">
+    <button class="nav-btn active" data-view="home">🏠<span>Accueil</span></button>
+    <button class="nav-btn" data-view="matches">⚽<span>Matchs</span></button>
+    <button class="nav-btn" data-view="teams">📊<span>Équipes</span></button>
+    <button class="nav-btn" data-view="history">📈<span>Succès</span></button>
+    <button class="nav-btn" data-view="settings">🔑<span>API</span></button>
+  </nav>
+
+  <script src="/predictionEngine.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

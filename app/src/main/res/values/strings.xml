@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">FIFA Virtual Predictor</string>
+    <string name="nav_home">Accueil</string>
+    <string name="nav_matches">Matchs</string>
+    <string name="nav_teams">Équipes</string>
+    <string name="nav_history">Succès</string>
+    <string name="nav_settings">API</string>
+    <string name="banner_demo">MODE DÉMO • Données simulées isolées</string>
+    <string name="banner_live_ready">MODE RÉEL • API connectée</string>
+    <string name="banner_live_missing">MODE RÉEL • Clé API requise</string>
+    <string name="action_refresh">Actualiser</string>
+    <string name="action_predict">Analyser &amp; Prédire</string>
+    <string name="action_recalculate">Recalculer</string>
+    <string name="action_save_config">Enregistrer en sécurité</string>
+    <string name="action_test_connection">Tester la connexion</string>
+    <string name="action_clear_key">Supprimer la clé</string>
+    <string name="action_reset_demo">Réinitialiser la démo</string>
+</resources>

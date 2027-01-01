@@ -1,0 +1,6 @@
+{
+  "name": "FIFA Virtual Predictor",
+  "description": "Analyse statistique et prédictions de matchs FIFA virtuels basées sur des données réelles (1X2, Over/Under, score exact et mi-temps).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

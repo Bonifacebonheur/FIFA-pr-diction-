@@ -1,0 +1,9 @@
+{
+  "name": "fifa-virtual-predictor-pro-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PWA installable FIFA VIRTUAL PREDICTOR PRO prête pour déploiement gratuit Netlify ou Vercel (HTTPS)",
+  "engines": {
+    "node": ">=18"
+  }
+}
